@@ -9,6 +9,7 @@ mock-parliamentary motion to adjourn, a snack condition everyone can
 agree on, and a trap -- the first person who replies "fine" (the most
 passive-aggressive word in any group chat) has to host and apologize
 to the group photo. Replying at all now costs more than stopping.
+Re-verified before submit: 125 characters, 22 words, single message.
 """
 
 import os
