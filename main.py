@@ -1,35 +1,47 @@
-"""Entry for make.fun's "The One Reply That Ends Any Group-Chat Argument".
+"""Group-chat referee entry.
 
-Writes one message of 25 words or fewer to entry.txt in the output
-directory (1-280 characters), designed to end a heated group chat in
-a single reply. The same bytes are written on every run.
-
-The line works by changing the stakes instead of taking a side: a
-mock-parliamentary motion to adjourn, a snack condition everyone can
-agree on, and a trap -- the first person who replies "fine" (the most
-passive-aggressive word in any group chat) has to host and apologize
-to the group photo. Replying at all now costs more than stopping.
-Re-verified before submit: 125 characters, 22 words, single message.
+Emits a single deadpan ruling to entry.txt under the output folder.
+The ruling never picks a winner in the argument itself. Instead it
+adjourns the thread on a snack condition nobody can object to, then
+makes the classic passive-aggressive reply -- "fine" -- carry a
+penalty: whoever sends it hosts the next gathering and apologizes
+to the group photo. Silence suddenly becomes the cheapest move,
+which is exactly how a heated thread actually ends.
 """
 
 import os
 
-TEXT = (
+REPLY = (
     "Motion to adjourn until someone brings snacks; the first person "
     "to reply 'fine' has to host and apologize to the group photo."
 )
+MAX_CHARS = 280
+MAX_WORDS = 25
 
 
-def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    text = TEXT
-    assert 1 <= len(text) <= 280, "entry must be 1-280 characters"
-    assert len(text.split()) <= 25, "entry must be 25 words or fewer"
-    assert text.strip(), "entry must not be only whitespace"
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(text)
+def check(reply):
+    words = reply.split()
+    if not reply.strip():
+        raise ValueError("reply must not be blank")
+    if len(reply) > MAX_CHARS:
+        raise ValueError("reply exceeds the character gate")
+    if len(words) > MAX_WORDS:
+        raise ValueError("reply exceeds the word limit")
+    if "\n" in reply:
+        raise ValueError("reply must stay a single message")
+    return len(reply), len(words)
+
+
+def emit(reply):
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "entry.txt")
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(reply)
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    chars, words = check(REPLY)
+    emit(REPLY)
+    print(f"wrote {chars} chars / {words} words")
